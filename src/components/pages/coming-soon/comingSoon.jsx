@@ -5,21 +5,24 @@ export default function ComingSoon() {
   const [open, setOpen] = useState(false);
   const [showBanner, setShowBanner] = useState(false);
   const timerRef = useRef(null);
+  const capRef = useRef(null);
+  const bottleRef = useRef(null);
+  const titleRef = useRef(null);
+  const decorRef = useRef(null);
 
-  const toggle = () => setOpen((v) => !v);
+  const toggle = () => {
+    setOpen((v) => !v);
+  };
 
   useEffect(() => {
-
     if (timerRef.current) clearTimeout(timerRef.current);
 
     if (open) {
-   
       setShowBanner(false);
       timerRef.current = setTimeout(() => {
         setShowBanner(true);
       }, 700)
     } else {
-
       setShowBanner(false);
     }
 
@@ -28,22 +31,122 @@ export default function ComingSoon() {
     };
   }, [open]);
 
+  // Handle SVG animations using Web Animations API
+  useEffect(() => {
+    const cap = capRef.current;
+    const bottle = bottleRef.current;
+    if (!cap || !bottle) return;
+
+    // Animation keyframes
+    const flyUpKeyframes = [
+      { transform: 'translateY(0) scale(1)', opacity: 1 },
+      { transform: 'translateY(-80px) scale(1.05)', opacity: 1, offset: 0.2 },
+      { transform: 'translateY(-200px) scale(1.08)', opacity: 0.95, offset: 0.4 },
+      { transform: 'translateY(-400px) scale(1)', opacity: 0.7, offset: 0.65 },
+      { transform: 'translateY(-600px) scale(0.8)', opacity: 0 }
+    ];
+
+    const dropDownKeyframes = [
+      { transform: 'translateY(0) scale(1)', opacity: 1 },
+      { transform: 'translateY(150px) scale(1.02)', opacity: 1, offset: 0.25 },
+      { transform: 'translateY(400px) scale(1)', opacity: 0.9, offset: 0.5 },
+      { transform: 'translateY(800px) scale(0.97)', opacity: 0.6, offset: 0.75 },
+      { transform: 'translateY(1200px) scale(0.9)', opacity: 0 }
+    ];
+
+    const flyDownKeyframes = [
+      { transform: 'translateY(-600px) scale(0.8)', opacity: 0 },
+      { transform: 'translateY(-400px) scale(1)', opacity: 0.7, offset: 0.35 },
+      { transform: 'translateY(-200px) scale(1.08)', opacity: 0.95, offset: 0.6 },
+      { transform: 'translateY(-80px) scale(1.05)', opacity: 1, offset: 0.8 },
+      { transform: 'translateY(0) scale(1)', opacity: 1 }
+    ];
+
+    const riseUpKeyframes = [
+      { transform: 'translateY(1200px) scale(0.9)', opacity: 0 },
+      { transform: 'translateY(800px) scale(0.97)', opacity: 0.6, offset: 0.25 },
+      { transform: 'translateY(400px) scale(1)', opacity: 0.9, offset: 0.5 },
+      { transform: 'translateY(150px) scale(1.02)', opacity: 1, offset: 0.75 },
+      { transform: 'translateY(0) scale(1)', opacity: 1 }
+    ];
+
+    const timing = { duration: 1800, fill: 'forwards', easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+    const bottleTiming = { duration: 1600, fill: 'forwards', easing: 'cubic-bezier(0.34, 1.2, 0.64, 1)', delay: 150 };
+    const returnTiming = { duration: 1400, fill: 'forwards', easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' };
+
+    if (open) {
+      cap.animate(flyUpKeyframes, timing);
+      bottle.animate(dropDownKeyframes, bottleTiming);
+    } else {
+      cap.animate(flyDownKeyframes, returnTiming);
+      bottle.animate(riseUpKeyframes, returnTiming);
+    }
+  }, [open]);
+
+  // Animate title when banner shows - gentle wave
+  useEffect(() => {
+    if (!showBanner || !titleRef.current) return;
+    
+    const spans = titleRef.current.querySelectorAll('span');
+    let animationId;
+    
+    const animate = () => {
+      const time = Date.now() / 1000;
+      spans.forEach((span, i) => {
+        const offset = i * 0.4;
+        const y = Math.sin((time + offset) * 1.2) * 6;
+        span.style.transform = `translateY(${y}px)`;
+      });
+      animationId = requestAnimationFrame(animate);
+    };
+    
+    animate();
+    return () => cancelAnimationFrame(animationId);
+  }, [showBanner]);
+
+  // Animate decorative elements (crosses and vials)
+  useEffect(() => {
+    if (!showBanner || !decorRef.current) return;
+    
+    const crosses = decorRef.current.querySelectorAll('.cs-cross');
+    const vials = decorRef.current.querySelectorAll('.cs-mini-vial');
+    let animationId;
+    
+    const animate = () => {
+      const time = Date.now() / 1000;
+      
+      crosses.forEach((cross, i) => {
+        const offset = i * 0.5;
+        const y = Math.sin((time + offset) * 0.8) * 8;
+        const rot = Math.sin((time + offset) * 0.6) * 3;
+        cross.style.transform = `translateY(${y}px) rotate(${rot}deg)`;
+      });
+      
+      vials.forEach((vial, i) => {
+        const offset = i * 0.7 + 1;
+        const y = Math.sin((time + offset) * 0.7) * 10;
+        const rot = Math.sin((time + offset) * 0.5) * 4;
+        vial.style.transform = `translateY(${y}px) rotate(${rot}deg)`;
+      });
+      
+      animationId = requestAnimationFrame(animate);
+    };
+    
+    animate();
+    return () => cancelAnimationFrame(animationId);
+  }, [showBanner]);
+
   return (
     <div className="cs-page">
       <div className={`cs fullscreen ${open ? "open" : "closed"}`}>
         <main className="cs-scene">
           <div className="cs-stage">
             <div className="cs-wrap">
-              {/* Bubble */}
-              <div className={`cs-bubble ${open ? "hide" : ""}`}>
-                <span>Click me!</span>
-              </div>
-
               <section
                 className={`cs-banner ${showBanner ? "show" : ""}`}
                 aria-hidden={!showBanner}
               >
-                <div className="cs-bannerContent">
+                <div ref={decorRef} className="cs-bannerContent">
                   <div className="cs-cross cs-cross--tl" />
                   <div className="cs-cross cs-cross--tr" />
                   <div className="cs-cross cs-cross--bl" />
@@ -52,7 +155,7 @@ export default function ComingSoon() {
                   <div className="cs-mini-vial cs-vial--tl" />
                   <div className="cs-mini-vial cs-vial--br" />
 
-                  <h1 className="cs-bannerTitle">
+                  <h1 ref={titleRef} className="cs-bannerTitle">
                     <span>COMING</span>
                     <span>SOON!</span>
                   </h1>
@@ -67,6 +170,16 @@ export default function ComingSoon() {
                   </div>
                 </div>
               </section>
+
+              {/* Floating particles */}
+              <div className="cs-particles" aria-hidden="true">
+                <span className="cs-particle cs-particle--1" />
+                <span className="cs-particle cs-particle--2" />
+                <span className="cs-particle cs-particle--3" />
+                <span className="cs-particle cs-particle--4" />
+                <span className="cs-particle cs-particle--5" />
+                <span className="cs-particle cs-particle--6" />
+              </div>
 
               {/* Vial */}
               <svg viewBox="0 0 900 900" className="cs-vial" aria-hidden="true">
@@ -106,7 +219,11 @@ export default function ComingSoon() {
                   </filter>
                 </defs>
 
-                <g className="cs-cap" filter="url(#softShadow)">
+                <g 
+                  ref={capRef}
+                  className="cs-cap"
+                  filter="url(#softShadow)"
+                >
                   <path
                     d="M320 128 C320 106 338 88 360 88 L540 88 C562 88 580 106 580 128 L580 186 C580 208 562 226 540 226 L360 226 C338 226 320 208 320 186 Z"
                     fill="url(#capTop)"
@@ -122,7 +239,11 @@ export default function ComingSoon() {
                   />
                 </g>
 
-                <g className="cs-bottle" filter="url(#softShadow)">
+                <g 
+                  ref={bottleRef}
+                  className="cs-bottle"
+                  filter="url(#softShadow)"
+                >
                   <path
                     d="M335 220 C335 220 335 260 250 290 C200 310 180 340 180 400 L180 700 C180 780 220 840 450 840 C680 840 720 780 720 700 L720 400 C720 340 700 310 650 290 C565 260 565 220 565 220 Z"
                     fill="url(#glassFill)"

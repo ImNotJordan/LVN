@@ -91,7 +91,7 @@ export default function App() {
       <NotifProvider>
         <Router>
  <ScrollToTop />
-          <FullApp />
+          <ComingSoonApp />
 
         </Router>
       </NotifProvider>

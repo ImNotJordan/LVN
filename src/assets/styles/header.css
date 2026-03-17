@@ -73,7 +73,7 @@ body {
 .logo-name {
   font-size: 1.35rem;
   font-weight: 600;
-  color: var(--gray-800);
+  color: var(--text-white);
   letter-spacing: -0.2px;
 
 }
